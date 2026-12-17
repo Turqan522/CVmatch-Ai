@@ -7,25 +7,21 @@ type NavUser={name:string;email:string};
 type LinkItem={label:string;path:string;description:string;icon:LucideIcon};
 const groups:{id:string;label:string;icon:LucideIcon;items:LinkItem[]}[]=[
  {id:'cv',label:'CV Studio',icon:FileText,items:[
-  {label:'CV analizi',path:'/',description:'Vakansiyaya uyğun CV hazırla',icon:ScanLine},
+  {label:'Master CV və analiz',path:'/',description:'Vakansiyaya uyğun CV hazırla',icon:ScanLine},
   {label:'Vizual CV Builder',path:'/builder',description:'Bölmələri və dizaynı redaktə et',icon:FilePenLine},
-  {label:'CV keyfiyyət yoxlaması',path:'/quality',description:'Oxunaqlılıq və məzmun',icon:FileCheck2},
   {label:'CV versiyaları',path:'/versions',description:'Hər vakansiya üçün ayrı nüsxə',icon:FolderOpen},
   {label:'Çoxdilli CV',path:'/multilingual',description:'CV-ni başqa dilə uyğunlaşdır',icon:Languages},
-  {label:'Motivasiya məktubu',path:'/letter',description:'Müraciət məktubunu hazırla',icon:Mail}
  ]},
  {id:'jobs',label:'İş axtarışı',icon:BriefcaseBusiness,items:[
   {label:'Vakansiyalar',path:'/jobs',description:'Mövcud iş elanlarına bax',icon:BriefcaseBusiness},
-  {label:'AI Job Match',path:'/match',description:'Tələbləri CV ilə müqayisə et',icon:Target},
   {label:'Müraciətlərim',path:'/applications',description:'Müraciət statuslarını izlə',icon:ClipboardList},
   {label:'Follow-Up',path:'/followup',description:'Şirkətə nəzakətli xatırlatma yaz',icon:Mail},
   {label:'Karyera statistikası',path:'/analytics',description:'Müraciət nəticələrinə bax',icon:ChartNoAxesCombined}
  ]},
  {id:'career',label:'Karyera',icon:GraduationCap,items:[
+  {label:'Career Twin',path:'/twin',description:'Yeni bacarıqların təsirini sına',icon:Target},
   {label:'Karyera planı',path:'/roadmap',description:'30/60/90 günlük inkişaf',icon:GraduationCap},
-  {label:'Skill Gap Analyzer',path:'/skillgap',description:'İnkişaf etdiriləcək bacarıqlar',icon:Target},
   {label:'LinkedIn + GitHub',path:'/profiles',description:'Profil və layihə analizi',icon:UserRound},
-  {label:'Portfolio Generator',path:'/portfolio',description:'Layihələrini təqdim et',icon:FolderOpen}
  ]}
 ];
 const activePath=(page:string,path:string)=>path==='/'?page==='/':page===path||page.startsWith(path+'/');
@@ -65,7 +61,7 @@ export default function WorkspaceNav({user,page,theme,onNavigate,onToggleTheme,o
      {open==='account'&&<div className="wn-account-panel" id="wn-account-panel"><div className="wn-account-identity"><span className="wn-avatar wn-avatar-big">{initials||'İ'}</span><div><strong>{name}</strong><small>{user.email}</small></div></div>
       <a href="#/profile" onClick={e=>navigate(e,'/profile')} aria-current={page==='/profile'?'page':undefined}><Settings size={17}/><span>Profilim və hesab</span><ArrowRight size={15}/></a>
       <button type="button" onClick={onToggleTheme}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}<span>{theme==='dark'?'Açıq görünüş':'Tünd görünüş'}</span><span className="wn-switch" data-on={theme==='saas'} aria-hidden="true"/></button>
-      <button className="wn-logout" type="button" disabled={busy} onClick={()=>{setOpen(null);onLogout()}}><LogOut size={17}/><span>Çıxış</span></button>
+      <a href="#/plans"><Target size={17}/>Planlar</a><a href="#/portfolio"><FolderOpen size={17}/>Portfolio</a><button className="wn-logout"  type="button" disabled={busy} onClick={()=>{setOpen(null);onLogout()}}><LogOut size={17}/><span>Çıxış</span></button>
      </div>}
     </div>
    </div></>:<div className="wn-guest-actions"><button className="wn-icon theme-switch" type="button" title={theme==='dark'?'Açıq görünüş':'Tünd görünüş'} aria-label={theme==='dark'?'Açıq görünüş':'Tünd görünüş'} onClick={onToggleTheme}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button><a className="wn-demo-link" href="#/demo" onClick={e=>navigate(e,'/demo')} aria-current={page==='/demo'?'page':undefined}>Nümunəni sına</a><a className="wn-login" href="#/login" onClick={e=>navigate(e,'/login')}>Daxil ol</a><a className="wn-register" href="#/register" onClick={e=>navigate(e,'/register')}>Hesab yarat <ArrowRight size={15}/></a></div>}

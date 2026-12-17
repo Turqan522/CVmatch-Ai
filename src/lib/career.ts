@@ -4,7 +4,7 @@ export type GithubRepo={name:string;description:string|null;language:string|null
 export type GithubProfile={login:string;name:string|null;bio:string|null;public_repos:number;html_url:string;blog:string|null;repos:GithubRepo[]};
 export type CareerFinding={area:'CV'|'LinkedIn'|'GitHub'|'Ümumi';tone:'good'|'improve';message:string};
 export type CareerReport={skills:string[];roles:string[];findings:CareerFinding[]};
-export type JobListing={id:number;title:string;company_name:string;url:string;candidate_required_location:string;description:string;publication_date:string;category:string};
+export type JobListing={salary?:string;deadline?:string;id:number;title:string;company_name:string;url:string;candidate_required_location:string;description:string;publication_date:string;category:string};
 export type ProfileAuditItem={id:string;title:string;detail:string;complete:boolean;priority:'high'|'medium';source:'LinkedIn'|'GitHub'};
 
 export function profileAudit(linkedin:string,github:GithubProfile|null):ProfileAuditItem[]{
@@ -96,7 +96,7 @@ export async function fetchRemoteJobs():Promise<JobListing[]>{
   if(!response.ok)throw new Error('Beynəlxalq vakansiya mənbəyi hazırda cavab vermir.');
   const data=await response.json();
   if(!Array.isArray(data.jobs))throw new Error('Vakansiya məlumatlarının formatı düzgün deyil.');
-  return data.jobs.filter((job:JobListing)=>/^https:\/\//i.test(job.url)).map((job:JobListing)=>({id:job.id,title:job.title,company_name:job.company_name,url:job.url,candidate_required_location:job.candidate_required_location,description:job.description||'',publication_date:job.publication_date,category:job.category}));
+  return data.jobs.filter((job:JobListing)=>/^https:\/\//i.test(job.url)).map((job:JobListing)=>({id:job.id,title:job.title,company_name:job.company_name,url:job.url,candidate_required_location:job.candidate_required_location,description:job.description||'',publication_date:job.publication_date,salary:typeof job.salary==="string"?job.salary:"",deadline:typeof job.deadline==="string"?job.deadline:"",category:job.category}));
 }
 
 export function localJobSearchUrl(role:string,provider:'linkedin'|'hellojob'|'boss'|'google'){

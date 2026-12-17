@@ -45,3 +45,16 @@ test('public sample works without login and displays evidence and compact CV',as
  expect(await page.evaluate(()=>localStorage.getItem('cvmatch_draft_v1_public-demo'))).toBeNull();
  expect(errors).toEqual([]);
 });
+
+test('one click prepares a reviewed CV and letter on mobile',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('./#/demo');
+ await page.getByRole('button',{name:'Növbəti'}).click();
+ await page.getByText('Bir kliklə CV və məktub hazırla').click();
+ await expect(page.locator('#finalCv')).not.toBeEmpty();
+ await expect(page.locator('textarea[aria-label="Motivasiya məktubu"]')).not.toBeEmpty();
+ await expect(page.getByRole('button',{name:'PDF yüklə'})).toBeDisabled();
+ await page.getByLabel('Dəyişiklikləri və son CV-ni yoxladım.').check();
+ await expect(page.getByRole('button',{name:'PDF yüklə'})).toBeEnabled();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
+});
