@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {VersionStats} from './StudioPlus';
 import {useEffect,useMemo,useState} from 'react';
 import {doc,getDoc} from 'firebase/firestore';
@@ -31,7 +32,7 @@ export default function CareerAnalytics({userId}:{userId:string}){
  const total=Math.max(1,items.length);
  const scoredVersions=versions.filter(v=>job.trim().length>=20&&v.cv.trim().length>=30).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).map(v=>({...v,score:scoreResume(v.cv,job).score}));
  return <main className="app-shell analytics-page">
- <header className="analytics-hero"><span className="eyebrow"><TrendingUp size={15}/> CAREER INTELLIGENCE</span><h1>Career Progress Analytics</h1><p>Müraciətlərin, müsahibələrin və CV inkişafının statistikası.</p><small>{source==='cloud'?<><Cloud size={15}/> Firebase-dən oxunub</>:source==='loading'?'Məlumatlar yoxlanılır…':<><CloudOff size={15}/> Brauzer məlumatları</>}</small></header>
+ <header className="analytics-hero lumHead"><div className="lumCopy"><span className="eyebrow"><TrendingUp size={15}/> CAREER INTELLIGENCE</span><h1>Career Progress Analytics</h1><p>Müraciətlərin, müsahibələrin və CV inkişafının statistikası.</p><small>{source==='cloud'?<><Cloud size={15}/> Firebase-dən oxunub</>:source==='loading'?'Məlumatlar yoxlanılır…':<><CloudOff size={15}/> Brauzer məlumatları</>}</small></div><Lumen kind="stats"/></header>
  <section className="analytics-stats" aria-label="Əsas göstəricilər">
  {[{icon:<BriefcaseBusiness/>,label:'Göndərilən müraciət',value:sent.length},{icon:<CalendarDays/>,label:'Müsahibə / təklif',value:interviews.length},{icon:<CheckCircle2/>,label:'İş təklifi',value:offers.length},{icon:<BarChart3/>,label:'Müsahibə payı',value:percentage(interviews.length,sent.length)+'%'}].map(c=><article className="analytics-card" key={c.label}><div>{c.icon}<span>{c.label}</span></div><strong>{c.value}</strong></article>)}
  </section>
