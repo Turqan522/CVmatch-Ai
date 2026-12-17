@@ -31,3 +31,17 @@ test('mobile authentication page has no horizontal overflow and theme switch wor
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
  expect(overflow).toBe(false);
 });
+test('public sample works without login and displays evidence and compact CV',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('./#/demo',{waitUntil:'domcontentloaded'});
+ await expect(page.getByRole('heading',{name:'CV-ni vakansiyaya uyğunlaşdır.'})).toBeVisible({timeout:15000});
+ await page.getByRole('button',{name:'Növbəti'}).click();
+ await page.getByRole('button',{name:'Növbəti'}).click();
+ await page.getByRole('button',{name:'Analizə başla'}).click();
+ await expect(page.getByRole('heading',{name:'Vakansiya tələbləri və CV-dəki mənbələr'})).toBeVisible();
+ await page.getByRole('button',{name:'CV-ni güncəllə',exact:true}).click();
+ await expect(page.locator('#finalCv')).not.toBeEmpty();
+ await expect(page.getByLabel('CV uzunluğu')).toHaveValue('compact');
+ expect(await page.evaluate(()=>localStorage.getItem('cvmatch_draft_v1_public-demo'))).toBeNull();
+ expect(errors).toEqual([]);
+});
