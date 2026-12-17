@@ -1,3 +1,4 @@
+import {Galaxy} from './Aurora'
 import {useState} from 'react'
 import {scoreResume,type ScoreResult} from './lib/scoring'
 import {parseResume,originalSummary} from './lib/resumeLength'
@@ -90,7 +91,7 @@ export function Twin({cv}:{cv:string}){
  const r=scoreResume(cv,PRESET_ROLES[role]),sim=scoreResume(cv+'\n'+extra.join(', '),PRESET_ROLES[role])
  return <main className="app-shell"><section className="plus"><h1>Career Twin</h1><p>Nümunə vakansiya üzrə inkişaf ssenarisi. Seçimlər CV-ni dəyişmir.</p>
  <select className="select-input" aria-label="Hədəf rol" value={role} onChange={e=>{set(e.target.value);add([])}}>{Object.keys(PRESET_ROLES).map(k=><option key={k}>{k}</option>)}</select>
- <h2>{r.score}% → {sim.score}%</h2><meter value={sim.score} max={100}/>
+ <Galaxy key={role} role={role} skills={r.required} owned={r.matched} extra={extra}/><h2>{r.score}% → {sim.score}%</h2><meter value={sim.score} max={100}/>
  <p>Hazırda · {r.matched.join(', ')||'Uyğun bacarıq tapılmadı'}</p>
  {r.missing.map(k=><button className={'btn '+(extra.includes(k)?'primary':'secondary')} key={k} aria-pressed={extra.includes(k)} onClick={()=>add(extra.includes(k)?extra.filter(x=>x!==k):[...extra,k])}>{extra.includes(k)?'✓ ':'+ '}{k}</button>)}
  {['30 gün · Öyrən','60 gün · Layihədə tətbiq et','90 gün · Nəticəni təqdim et'].map((s,i)=><details key={s}><summary>{s}</summary>{extra.join(', ')||'Yuxarıdan bacarıq seç'} · {['Hər mövzu üçün bir praktiki tapşırıq həll et.','Seçdiyin bacarıqları bir layihədə birləşdir və test et.','GitHub-da nəticəni sənədləşdir və müsahibədə izah et.'][i]}</details>)}

@@ -1,3 +1,4 @@
+import {Room} from './Aurora'
 import {useEffect,useMemo,useState} from 'react';
 import {getAI,getGenerativeModel,GoogleAIBackend} from 'firebase/ai';
 import {Bot,LoaderCircle,RotateCcw,ShieldCheck,Volume2} from 'lucide-react';
@@ -27,6 +28,7 @@ export default function Interview({cv,job,userId}:{cv:string;job:string;userId?:
 }
 
 function InterviewSession({questions,userId}:{questions:Question[];userId?:string}){
+  const [talking,talk]=useState(false);
   const [index,setIndex]=useState(0);
   const [answers,setAnswers]=useState<Record<string,string>>({});
   const [feedback,setFeedback]=useState<Record<string,Feedback>>({});
@@ -78,7 +80,7 @@ function InterviewSession({questions,userId}:{questions:Question[];userId?:strin
   };
   const speak=()=>{
     if(!('speechSynthesis' in window)){setError('Bu brauzerdə səsləndirmə dəstəklənmir.');return;}
-    window.speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(question.question);voice.lang=language;voice.rate=.94;window.speechSynthesis.speak(voice);
+    window.speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(question.question);voice.lang=language;voice.rate=.94;voice.onstart=()=>talk(true);voice.onend=voice.onerror=()=>talk(false);window.speechSynthesis.speak(voice);
   };
   const download=()=>{
     const text=questions.map((q,i)=>`${i+1}. ${q.question}\nCavab: ${answers[q.id]?.trim()||'Cavab yazılmayıb.'}\nRəy: ${feedback[q.id]?.text||'Qiymətləndirilməyib.'}`).join('\n\n');
@@ -90,8 +92,8 @@ function InterviewSession({questions,userId}:{questions:Question[];userId?:strin
     <div className="interview-progress"><span>{answered}/{questions.length} cavab · {reviewed} AI rəyi</span><span>Cavablar buluda göndərilmir; istəsən bu cihazda əl ilə saxla.</span></div>
     <div className="creative-actions"><button className="btn secondary" onClick={saveSession}>Sessiyanı bu cihazda saxla</button><button className="btn secondary" onClick={restoreSession}>Saxlanmış cavabları aç</button>{sessionNotice&&<span role="status" className="ci-hint">{sessionNotice}</span>}</div>
     <div className="interview-meter" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered} aria-label="Cavablanan suallar"><span style={{width:`${answered/questions.length*100}%`}}/></div>
-    {finished?<div role="status" className="interview-question interview-finished"><Bot size={30}/><h3>Müsahibə məşqi tamamlandı!</h3><p>{answered} suala cavab verdiniz, {reviewed} cavab AI ilə qiymətləndirildi. Cavablarınızı endirə və yenidən baxa bilərsiniz.</p><button className="btn secondary" onClick={()=>{setIndex(0);setFinished(false);}}>Cavablara qayıt <RotateCcw size={15}/></button></div>:<div className="interview-question">
-      <div aria-live="polite"><span className="small-kicker">HR · {question.category} · {index+1}/{questions.length}</span><h3>{question.question}</h3><p className="interview-muted">{question.reason}</p></div>
+    {finished?<div role="status" className="interview-question interview-finished"><Bot size={30}/><h3>Müsahibə məşqi tamamlandı!</h3>{questions.map((q,i)=><details key={q.id}><summary>{i+1}. {q.question} · {answers[q.id]?.trim()?"✓":"—"}</summary><p>{answers[q.id]}</p><p>{feedback[q.id]?.text||"Rəy yoxdur"}</p></details>)}<p>{answered} suala cavab verdiniz, {reviewed} cavab AI ilə qiymətləndirildi. Cavablarınızı endirə və yenidən baxa bilərsiniz.</p><button className="btn secondary" onClick={()=>{setIndex(0);setFinished(false);}}>Cavablara qayıt <RotateCcw size={15}/></button></div>:<div className="interview-question">
+      <Room key={question.id} talking={talking}/><div aria-live="polite"><span className="small-kicker">HR · {question.category} · {index+1}/{questions.length}</span><h3>{question.question}</h3><p className="interview-muted">{question.reason}</p></div>
       <div className="interview-tools"><button className="btn ghost" type="button" onClick={speak}><Volume2 size={16}/> Sualı dinlə</button><label>Dil <select aria-label="Səsləndirmə dili" value={language} onChange={e=>setLanguage(e.target.value as 'az-AZ'|'en-US')}><option value="az-AZ">AZ</option><option value="en-US">EN</option></select></label></div>
       <label htmlFor="interview-answer">Sizin cavabınız</label><textarea id="interview-answer" className="input-area" rows={5} maxLength={5000} value={answers[question.id]||''} onChange={e=>changeAnswer(e.target.value)} placeholder="Konkret təcrübəniz və layihələrinizlə cavab verin…"/>
       <VoiceInput key={question.id} label="Müsahibə cavabı" onTranscript={text=>changeAnswer(text,true)}/>
