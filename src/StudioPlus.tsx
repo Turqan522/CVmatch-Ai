@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {Galaxy} from './Aurora'
 import {useState} from 'react'
 import {scoreResume,type ScoreResult} from './lib/scoring'
@@ -89,7 +90,7 @@ export function VersionStats({uid,items}:{uid:string;items:Application[]}){
 export function Twin({cv}:{cv:string}){
  const [role,set]=useState(Object.keys(PRESET_ROLES)[0]),[extra,add]=useState<string[]>([])
  const r=scoreResume(cv,PRESET_ROLES[role]),sim=scoreResume(cv+'\n'+extra.join(', '),PRESET_ROLES[role])
- return <main className="app-shell"><section className="plus"><h1>Career Twin</h1><p>Nümunə vakansiya üzrə inkişaf ssenarisi. Seçimlər CV-ni dəyişmir.</p>
+ return <main className="app-shell"><section className="plus"><header className="lumHead"><div className="lumCopy"><h1>Career Twin</h1><p>Nümunə vakansiya üzrə inkişaf ssenarisi. Seçimlər CV-ni dəyişmir.</p></div><Lumen kind="galaxy"/></header>
  <select className="select-input" aria-label="Hədəf rol" value={role} onChange={e=>{set(e.target.value);add([])}}>{Object.keys(PRESET_ROLES).map(k=><option key={k}>{k}</option>)}</select>
  <Galaxy key={role} role={role} skills={r.required} owned={r.matched} extra={extra}/><h2>{r.score}% → {sim.score}%</h2><meter value={sim.score} max={100}/>
  <p>Hazırda · {r.matched.join(', ')||'Uyğun bacarıq tapılmadı'}</p>
@@ -99,7 +100,7 @@ export function Twin({cv}:{cv:string}){
 }
 export function Plans({uid}:{uid:string}){
  const key='plan_interest_'+uid,[choice,set]=useState(read(key))
- return <main className="app-shell"><section className="plus"><h1>Planlar</h1><p>Sınaq qiymətləri. Seçim yalnız bu cihazda saxlanılır. Ödəniş və limit aktiv deyil.</p><div className="plans">{[['Free','0 AZN','Ayda 3 analiz · standart CV · PDF'],['Pro','7,99 AZN / ay','Geniş analiz limiti · HR rəyi · müsahibə · avtomatik uyğunlaşdırma'],['University','Müqavilə ilə','Tələbə hesabları · universitet paneli · statistika və hesabatlar']].map(([n,p,d])=><article key={n} className="plus"><h3>{n}</h3><h2>{p}</h2><p>{d}</p><button className="btn secondary" onClick={()=>{if(write(key,n))set(n)}}>{choice===n?'✓ Seçimim':'Bu plan mənə uyğundur'}</button></article>)}</div></section></main>
+ return <main className="app-shell"><section className="plus"><header className="lumHead"><div className="lumCopy"><h1>Planlar</h1></div><Lumen kind="pricing"/></header><p>Sınaq qiymətləri. Seçim yalnız bu cihazda saxlanılır. Ödəniş və limit aktiv deyil.</p><div className="plans">{[['Free','0 AZN','Ayda 3 analiz · standart CV · PDF'],['Pro','7,99 AZN / ay','Geniş analiz limiti · HR rəyi · müsahibə · avtomatik uyğunlaşdırma'],['University','Müqavilə ilə','Tələbə hesabları · universitet paneli · statistika və hesabatlar']].map(([n,p,d])=><article key={n} className="plus"><h3>{n}</h3><h2>{p}</h2><p>{d}</p><button className="btn secondary" onClick={()=>{if(write(key,n))set(n)}}>{choice===n?'✓ Seçimim':'Bu plan mənə uyğundur'}</button></article>)}</div></section></main>
 }
 export function Changes({before,after}:{before:string;after:string}){
  const rows=(s:string)=>s.split('\n').map(x=>x.trim()).filter(Boolean)

@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useMemo,useState} from 'react';
 import {getAI,getGenerativeModel,GoogleAIBackend} from 'firebase/ai';
 import {app} from './firebase';
@@ -31,7 +32,7 @@ export default function CareerIntelligence({userId,mode}:{userId:string;mode:Mod
  const reload=()=>{const d=saved(userId);setCv(d.cv);setJob(d.job);setEvaluated(false)};
  const loadGithub=async()=>{setGithubBusy(true);setGithubStatus('');try{const p=await fetchGithubProfile(githubInput);setProfile([p.bio||'',...p.repos.slice(0,30).flatMap(r=>[r.name,r.language||'',r.description||''])].join('\n'));setGithubStatus('GitHub açıq profil məlumatları nəzərə alındı. Şəxsi repozitoriyalar oxunmur.')}catch{setGithubStatus('GitHub məlumatı alınmadı. İstifadəçi adını yoxlayın.')}finally{setGithubBusy(false)}};
  return <main className="app-shell ci-page">
- <header className="ci-hero"><span className="eyebrow">{mode==='match'?'CAREER INTELLIGENCE':'CV STUDIO'}</span><h1>{mode==='match'?'AI Job Match Engine':'ATS CV Quality Checker'}</h1><p>{mode==='match'?'CV-ni vakansiya tələbləri ilə müqayisə et, sübutları və çatışmayan bacarıqları gör.':'CV məzmununu, strukturunu və zəif tərəflərini şəffaf meyarlarla yoxla.'}</p></header>
+ <header className="ci-hero lumHead"><div className="lumCopy"><span className="eyebrow">{mode==='match'?'CAREER INTELLIGENCE':'CV STUDIO'}</span><h1>{mode==='match'?'AI Job Match Engine':'ATS CV Quality Checker'}</h1><p>{mode==='match'?'CV-ni vakansiya tələbləri ilə müqayisə et, sübutları və çatışmayan bacarıqları gör.':'CV məzmununu, strukturunu və zəif tərəflərini şəffaf meyarlarla yoxla.'}</p></div><Lumen kind={mode==='match'?'match':'quality'}/></header>
  <div className="ci-layout">
   <section className="ci-card"><div className="ci-head"><h2><FileSearch size={21}/> Məlumatlar</h2><button type="button" className="ci-small-button" onClick={reload}><RefreshCw size={15}/> Cari CV-ni yenilə</button></div>
    <label>CV mətni<textarea rows={12} value={cv} onChange={e=>{setCv(e.target.value);setEvaluated(false)}} placeholder="CV-ni buraya daxil edin..."/></label>

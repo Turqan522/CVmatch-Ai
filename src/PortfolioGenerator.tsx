@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useEffect,useState} from 'react';
 import {Download,ExternalLink,Plus,Trash2} from 'lucide-react';
 import {cleanPortfolio,portfolioHtml,safePortfolioLink,type PortfolioData} from './lib/creativeStudio';
@@ -25,7 +26,7 @@ export default function PortfolioGenerator({userId,name}:{userId:string;name:str
  };
  const patchProject=(id:string,key:'title'|'description'|'link',value:string)=>set({projects:p.projects.map(x=>x.id===id?{...x,[key]:value}:x)});
  const saveHtml=()=>{const source=portfolioHtml(cleanPortfolio(p));const blob=new Blob([source],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='CVMatch_Portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);setStatus('Portfolio HTML faylı yükləndi. Paylaşmaq üçün ayrıca hostinqə yerləşdirilməlidir.')};
- return <main className="app-shell creative-page"><header className="ci-hero"><span className="eyebrow">CAREER · PORTFOLIO STUDIO</span><h1>AI Portfolio Generator</h1><p>CV və açıq GitHub layihələrindən redaktə edilən şəxsi portfolio yarat. Hazır HTML faylını yükləyib istədiyin hostinqdə paylaş.</p></header>
+ return <main className="app-shell creative-page"><header className="ci-hero lumHead"><div className="lumCopy"><span className="eyebrow">CAREER · PORTFOLIO STUDIO</span><h1>AI Portfolio Generator</h1><p>CV və açıq GitHub layihələrindən redaktə edilən şəxsi portfolio yarat. Hazır HTML faylını yükləyib istədiyin hostinqdə paylaş.</p></div><Lumen kind="portfolio"/></header>
  <div className="creative-layout"><section className="ci-card"><h2>Portfolio məlumatları</h2>
   <label>Ad və soyad<input maxLength={120} value={p.name} onChange={e=>set({name:e.target.value})}/></label>
   <label>Peşəkar başlıq<input maxLength={180} value={p.headline} onChange={e=>set({headline:e.target.value})} placeholder="Data Scientist • ML Engineer"/></label>

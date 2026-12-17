@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useMemo,useState} from 'react';
 import {extractSkills,scoreResume} from './lib/scoring';
 import './cv-versions.css';
@@ -26,7 +27,7 @@ export default function CVVersions({userId}:{userId:string}){
  const before=first&&job.trim().length>=20?scoreResume(first.cv,job):null;
  const after=second&&job.trim().length>=20?scoreResume(second.cv,job):null;
  return <main className="cvv-wrap">
- <div className="cvv-heading"><span className="eyebrow">CV STUDIO</span><h1>CV versiyalarının müqayisəsi</h1><p>Əvvəlki və yeni CV-ni, bacarıqları və vakansiya uyğunluğunu müqayisə edin.</p></div>
+ <div className="cvv-heading lumHead"><div className="lumCopy"><span className="eyebrow">CV STUDIO</span><h1>CV versiyalarının müqayisəsi</h1><p>Əvvəlki və yeni CV-ni, bacarıqları və vakansiya uyğunluğunu müqayisə edin.</p></div><Lumen kind="versions"/></div>
  <section className="cvv-panel"><h2>Yeni versiya saxla</h2><div className="cvv-fields"><label>Versiyanın adı<input value={label} maxLength={80} onChange={e=>setLabel(e.target.value)} placeholder="Məsələn: Data Analyst — yenilənmiş"/></label><label>CV mətni<textarea value={input} rows={5} onChange={e=>setInput(e.target.value)} placeholder="Buraya CV yerləşdirin; boş qalsa cari CV istifadə ediləcək."/></label></div><button className="cvv-primary" onClick={add}>+ Versiyanı yadda saxla</button>{message&&<p role="status" className="cvv-note">{message}</p>}<p className="cvv-muted">Versiyalar yalnız bu brauzerdə saxlanılır. Maksimum 20 versiya.</p></section>
  <section className="cvv-panel"><h2>İki CV-ni müqayisə et</h2><div className="cvv-selectors"><label>Əvvəlki CV<select value={left} onChange={e=>setLeft(e.target.value)}><option value="">Versiya seçin</option>{items.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label><label>Yeni CV<select value={right} onChange={e=>setRight(e.target.value)}><option value="">Versiya seçin</option>{items.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label></div>
  {first&&second?<><div className="cvv-columns">{[first,second].map((v,index)=><div key={v.id+'-'+index} className="cvv-resume"><h3>{index===0?'Əvvəlki: ':'Yeni: '}{v.name}</h3><div className="cvv-cv">{v.cv}</div><button className="cvv-secondary" onClick={()=>restore(v)}>Redaktora köçür</button></div>)}</div>

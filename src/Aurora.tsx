@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useEffect,useState,useRef} from 'react'
 import {ArrowUpRight,ArrowRight,Search,Check,AudioLines,Orbit} from 'lucide-react'
 import type {Application} from './lib/applications'
@@ -25,7 +26,7 @@ export function Landing(){
  return <main className="launch" lang={en?'en':'az'}><button className="locale" onClick={()=>lang(!en)}>{en?'AZ · English':'Azərbaycan · EN'}</button>
  <section><div><small><Orbit size={18}/> CVMatch AI</small><h1>{t('Bir CV.','One CV.')} <em>{t('Hər işə fərqli yanaşma.','A tailored approach to every job.')}</em></h1><p>{t('Vakansiyanı seç, bacarıqlarının tələblərə necə uyğun gəldiyini gör və müraciətini hazırla.','Compare your experience with a job description and prepare a focused CV and cover letter.')}</p>
  <a className="btn primary" href="#/demo">{t('Nümunəni sına','Try the demo')} <ArrowRight size={18}/></a> <a className="btn secondary" href="#/login">{t('Daxil ol','Sign in')}</a></div>
- <div className="showcase"><div className="switcher">{[false,true].map(v=><button key={String(v)} aria-pressed={v===after} onClick={()=>flip(v)}>{v?t('Sonra','After'):t('Əvvəl','Before')}</button>)}</div>
+ <div className="showcase"><Lumen kind="welcome"/><div className="switcher">{[false,true].map(v=><button key={String(v)} aria-pressed={v===after} onClick={()=>flip(v)}>{v?t('Sonra','After'):t('Əvvəl','Before')}</button>)}</div>
  <article key={String(after)}><small>{t('NÜMUNƏ CV','SAMPLE CV')}</small><h2>Aylin Məmmədova</h2><b>Junior Data Analyst</b><hr/><h4>{t('LAYİHƏ','PROJECT')}</h4><p>{after?t('SQL ilə aylıq satış hesabatları hazırladım və nəticələri Python ilə vizuallaşdırdım.','Built monthly sales reports in SQL and visualized the results with Python.'):t('Satış hesabatları hazırladım və qrafiklər qurdum.','Created sales reports and charts.')}</p><h4>{t('BACARIQLAR','SKILLS')}</h4><p>{after?'SQL · Python · Excel':'Excel · SQL · Python'}</p></article>
  <div className="fitCard"><Check size={18}/>{t('Layihədə göstərilən alətlər','Tools named in project')} <strong>{after?'2/3':'0/3'}</strong><meter max={3} value={after?2:0}/></div></div></section>
  <h2>{t('Sınaq planları','Preview plans')}</h2><p>{t('Ödəniş və limitlər aktiv deyil.','Billing and limits are inactive.')}</p><div className="plans">{[['Free','0 AZN',t('Ayda 3 analiz','3 checks/month')],['Pro','7.99 AZN',t('Aylıq · AI müsahibə və HR rəyi','Monthly · AI interview and review')],['University',t('Müqavilə ilə','Custom'),t('Karyera mərkəzləri üçün','For career centers')]].map(([n,v,d])=><article className="plus" key={n}><small>{n}</small><h2>{v}</h2>{d}</article>)}</div></main>
@@ -43,7 +44,7 @@ export function Galaxy({role,skills,owned,extra}:{role:string;skills:string[];ow
 export function Room({talking}:{talking:boolean}){
  const [time,set]=useState(0),[run,start]=useState(false)
  useEffect(()=>{if(run){const id=setInterval(()=>set(t=>t+1),1000);return()=>clearInterval(id)}},[run])
- return <div className="room"><div className={talking?"sphere active":"sphere"}><AudioLines size={40}/></div><div><strong>{Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</strong><button onClick={()=>start(!run)}>{run?'Fasilə':'Taymeri başlat'}</button><button onClick={()=>{set(0);start(false)}}>Sıfırla</button></div></div>
+ return <div className={talking?"room isTalking":"room"}><Lumen kind="voice"/><div><strong>{Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</strong><button onClick={()=>start(!run)}>{run?'Fasilə':'Taymeri başlat'}</button><button onClick={()=>{set(0);start(false)}}>Sıfırla</button></div></div>
 }
 export function Count({n}:{n:number}){
  const [value,set]=useState(n)
