@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {doc,getDoc,updateDoc} from 'firebase/firestore';
 import {ArrowUpRight,BriefcaseBusiness,CalendarClock,CheckCircle2,ClipboardList,Cloud,CloudOff,ExternalLink,Plus,Save,Search,Trash2,X} from 'lucide-react';
@@ -54,7 +55,7 @@ export default function Applications({userId,mode}:{userId:string;mode:Mode}){
     const next=items.map(item=>item.id===id?{...item,status,interviewAt:status==='Müsahibə'?item.interviewAt:'',updatedAt:Date.now()}:item);
     void persist(next);
   };
-  return <main className="app-shell application-page"><header className="application-hero"><span className="small-kicker"><BriefcaseBusiness size={15}/> CVMATCH AI · CAREER INTELLIGENCE</span><h1>{mode==='dashboard'?'Career Dashboard':'AI Application Tracker'}</h1><p>{mode==='dashboard'?'Müraciətlərinizin vəziyyətini, qarşıdakı müsahibələri və növbəti addımlarınızı bir yerdə görün.':'Vakansiya müraciətlərini və müsahibə tarixlərini bir paneldən izləyin.'}</p></header>
+  return <main className="app-shell application-page"><header className="application-hero lumHead"><div className="lumCopy"><span className="small-kicker"><BriefcaseBusiness size={15}/> CVMATCH AI · CAREER INTELLIGENCE</span><h1>{mode==='dashboard'?'Career Dashboard':'AI Application Tracker'}</h1><p>{mode==='dashboard'?'Müraciətlərinizin vəziyyətini, qarşıdakı müsahibələri və növbəti addımlarınızı bir yerdə görün.':'Vakansiya müraciətlərini və müsahibə tarixlərini bir paneldən izləyin.'}</p></div><Lumen kind="tracker"/></header>
     <section className="application-stats" aria-label="Müraciət göstəriciləri"><div><ClipboardList/><span>Cəmi müraciət</span><strong>{stats.total}</strong></div><div><CheckCircle2/><span>Aktiv proses</span><strong>{stats.active}</strong></div><div><CalendarClock/><span>Müsahibə</span><strong>{stats.interviews}</strong></div><div><BriefcaseBusiness/><span>Təklif</span><strong>{stats.offers}</strong></div></section>
     <div className="application-toolbar"><div className={'application-sync '+(sync==='cloud'?'online':'')} role="status">{sync==='cloud'?<Cloud size={16}/>:<CloudOff size={16}/>} {sync==='cloud'?'Firebase ilə sinxron':'loading'===sync?'Məlumatlar yüklənir…':sync==='saving'?'Yadda saxlanılır…':'Yerli yaddaş rejimi'}</div><button className="btn primary" onClick={()=>{setEditing(null);setForm(emptyForm());setOpen(!open);}}><Plus size={17}/> Yeni müraciət</button></div>
     {message&&<p className="application-notice" role="alert">{message}</p>}
