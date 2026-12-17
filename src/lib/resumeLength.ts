@@ -68,6 +68,19 @@ export function buildResumeDraft(cv:string,summary:string,keywords:string[]=[],l
   if(!g.lines.length)continue;
   const must=g.kind==='header'||g.kind==='contact';
   if(must||used+cost(g)<=44){chosen.add(i);used+=cost(g);}
+  else if(['experience','projects'].includes(g.kind)&&44-used>4&&g.lines.filter(l=>/^\s*(?:[•▪●–—]|-\s|\d+[.)]\s)/u.test(l)).length>=2){
+   const isBullet=(l:string)=>/^\s*(?:[•▪●–—]|-\s|\d+[.)]\s)/u.test(l);
+   const context=g.lines.map((line,index)=>({line,index})).filter(x=>!isBullet(x.line));
+   const base=2+context.reduce((n,x)=>n+lineCost(x.line),0);
+   let budget=44-used-base;
+   const take=new Set(context.map(x=>x.index));
+   const bullets=g.lines.map((line,index)=>({line,index,rank:matched.filter(k=>norm(line).includes(norm(k))).length})).filter(x=>isBullet(x.line)).sort((a,b)=>b.rank-a.rank||a.index-b.index);
+   for(const x of bullets){if(lineCost(x.line)<=budget){take.add(x.index);budget-=lineCost(x.line);}}
+   if(take.size>context.length){
+    chosen.add(i);const retained=g.lines.filter((_,index)=>take.has(index));selectedLines.set(i,retained);used+=cost({...g,lines:retained});
+    const removed=g.lines.filter((_,index)=>!take.has(index));if(removed.length)omitted.push([g.title,...removed].join('\n'));
+   }else omitted.push([g.title,...g.lines].filter(Boolean).join('\n'));
+  }
   else if(['certifications','awards','languages','skills','other'].includes(g.kind)&&g.lines.length>1&&44-used>3){
    const take:Set<number>=new Set();let budget=44-used-2;
    const ranked=g.lines.map((line,index)=>({line,index,rank:matched.filter(k=>norm(line).includes(norm(k))).length})).sort((a,b)=>b.rank-a.rank||a.index-b.index);
