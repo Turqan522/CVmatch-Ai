@@ -5,7 +5,10 @@ export const builderKey=(uid:string)=>'cvmatch_builder_v1_'+uid;
 const initialTitles=['Əlaqə','Peşəkar xülasə','Bacarıqlar','Təcrübə','Layihələr','Təhsil','Sertifikatlar'];
 export function defaultBuilder(raw=''):BuilderDocument{
  const {name,groups}=parseResume(raw);
- const sections=groups.filter(g=>g.lines.length).map((g,i)=>({id:'import-'+i,title:g.title||'Əlaqə / digər məlumatlar',body:g.lines.join('\n')}));
+ const kinds=['contact','summary','skills','experience','projects','education','certifications'];
+ const sections=initialTitles.map((title,i)=>({id:'section-'+i,title,body:groups.filter(g=>g.kind===kinds[i]||(i===0&&g.kind==='header')).flatMap(g=>g.lines).join('\n')}));
+ for(const g of groups.filter(g=>g.kind!=='header'&&!kinds.includes(g.kind)&&g.lines.length))sections.push({id:'import-'+sections.length,title:g.title,body:g.lines.join('\n')});
+
  return {name:raw.trim()?name.slice(0,120):'Ad Soyad',headline:'',theme:'compact',sections:sections.length?sections:initialTitles.map((title,i)=>({id:'section-'+i,title,body:''}))};
 }
 export function cleanBuilder(value:unknown):BuilderDocument{
