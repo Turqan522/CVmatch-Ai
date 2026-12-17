@@ -1,6 +1,6 @@
 import {useEffect,useState,type DragEvent} from 'react';
 import {ArrowDown,ArrowUp,Download,GripVertical,Plus,RotateCcw,Trash2} from 'lucide-react';
-import {CV_TEMPLATES,downloadDocx,downloadPdf} from './lib/exporters';
+import {CV_TEMPLATES,downloadDocx,downloadPdf,wordCount} from './lib/exporters';
 import {builderKey,builderText,cleanBuilder,defaultBuilder,moveBuilderSection,type BuilderDocument} from './lib/creativeStudio';
 import './creative-studio.css';
 function read(uid:string):BuilderDocument{
@@ -32,6 +32,6 @@ export default function VisualCVBuilder({userId}:{userId:string}){
     <label>Məzmun<textarea rows={3} maxLength={15000} value={s.body} onChange={e=>update(s.id,'body',e.target.value)} placeholder="Yalnız real məlumatlarını əlavə et"/></label>
    </article>)}</div>
    <div className="creative-toolbar"><button className="btn secondary" onClick={add} disabled={value.sections.length>=18}><Plus size={16}/> Bölmə əlavə et</button><button className="btn ghost" onClick={()=>{if(window.confirm('Vizual redaktor sıfırlansın?'))patch(defaultBuilder(text))}}><RotateCcw size={16}/> Yenidən qur</button></div>
-  </section><aside className="ci-card creative-preview"><h2>Canlı A4 önizləmə</h2><div className="creative-paper" data-template={value.theme}><h2>{value.name||'Ad Soyad'}</h2>{value.headline&&<p className="creative-headline">{value.headline}</p>}{value.sections.filter(s=>s.body.trim()).map(s=><section key={s.id}><h3>{s.title}</h3><p>{s.body}</p></section>)}{value.sections.every(s=>!s.body.trim())&&<p>Məlumat əlavə etdikcə burada görünəcək.</p>}</div><p className="ci-hint">Bu ekran önizləməsidir; DOCX və PDF tərtibatı fərqli ola bilər.</p></aside></div>
+  </section><aside className="ci-card creative-preview"><h2>Canlı A4 önizləmə</h2><div className="creative-paper" data-template={value.theme}><h2>{value.name||'Ad Soyad'}</h2>{value.headline&&<p className="creative-headline">{value.headline}</p>}{value.sections.filter(s=>s.body.trim()).map(s=><section key={s.id}><h3>{s.title}</h3><p>{s.body}</p></section>)}{value.sections.every(s=>!s.body.trim())&&<p>Məlumat əlavə etdikcə burada görünəcək.</p>}</div><p className="ci-hint">{wordCount(text)} söz · Bu ekran önizləməsidir; DOCX və PDF tərtibatı fərqli ola bilər. {wordCount(text)>450?'CV uzundur. Əsas olmayan məzmunu redaktə et; bir səhifə hədəfi üçün CV optimallaşdırma bölməsindən istifadə edə bilərsən.':''}</p></aside></div>
  </main>;
 }
