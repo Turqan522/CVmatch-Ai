@@ -44,7 +44,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Test Firestore account isolation
         run: npx firebase emulators:exec --project demo-cvmatch-rules --only firestore "node --test tests/firestore.rules.test.mjs"
       - name: Run browser smoke tests
