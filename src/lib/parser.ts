@@ -23,7 +23,8 @@ export async function parseResumeFile(file:File):Promise<string>{
       try{
         const document=await task.promise;
         const pages=[];
-        for(let i=1;i<=Math.min(document.numPages,12);i++){
+        if(document.numPages>12)throw new Error('PDF 12 səhifədən çoxdur. Daha qısa nüsxə və ya mətn daxil edin.');
+        for(let i=1;i<=document.numPages;i++){
           const page=await document.getPage(i);
           const content=await page.getTextContent();
           pages.push(content.items.map(item=>'str'in item?item.str+(item.hasEOL?'\n':' '):'').join(''));
@@ -34,7 +35,7 @@ export async function parseResumeFile(file:File):Promise<string>{
   }catch(error){
     if(error instanceof Error && /fetch|dynamically imported|loading chunk|worker/i.test(error.message))throw new Error('PDF oxuyucusu yüklənmədi. Səhifəni Ctrl + F5 ilə yeniləyib faylı yenidən seçin.');
     if(error instanceof Error && error.name==='PasswordException')throw new Error('PDF şifrə ilə qorunur. Şifrəsiz nüsxəsini yükləyin.');
-    if(error instanceof Error && (/kodlaşdırması/.test(error.message)))throw error;
+    if(error instanceof Error && (/kodlaşdırması|12 səhifədən çoxdur/.test(error.message)))throw error;
     throw new Error('Fayldan mətn çıxarmaq mümkün olmadı. Sənədin zədələnmədiyini yoxlayın.');
   }
   if(text.trim().length<25)throw new Error('Faylda oxunaqlı mətn tapılmadı. Skan edilmiş PDF dəstəklənmir.');
