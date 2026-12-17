@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useEffect,useState,type DragEvent} from 'react';
 import {ArrowDown,ArrowUp,Download,GripVertical,Plus,RotateCcw,Trash2} from 'lucide-react';
 import {CV_TEMPLATES,downloadDocx,downloadPdf,wordCount} from './lib/exporters';
@@ -20,7 +21,7 @@ export default function VisualCVBuilder({userId}:{userId:string}){
  const onDrop=(event:DragEvent,at:number)=>{event.preventDefault();if(dragged!==null)reorder(dragged,at);setDragged(null)};
  const exportFile=async(kind:'docx'|'pdf')=>{try{if(kind==='docx')await downloadDocx(text,value.theme);else downloadPdf(text,value.theme);setMessage(kind==='pdf'?'PDF kimi saxlamaq üçün çap pəncərəsindən istifadə et.':'DOCX yükləndi')}catch{setMessage('İxrac alınmadı')}};
  return <main className="app-shell creative-page">
-  <header className="ci-hero"><span className="eyebrow">CV STUDIO · VISUAL EDITOR</span><h1>Vizual CV Builder</h1><p>CV-ni bölmələr üzrə redaktə et, sıralamanı sürükləyərək dəyişdir və DOCX/PDF kimi ixrac et. Bütün məlumatlar sənin nəzarətindədir.</p></header>
+  <header className="ci-hero lumHead"><div className="lumCopy"><span className="eyebrow">CV STUDIO · VISUAL EDITOR</span><h1>Vizual CV Builder</h1><p>CV-ni bölmələr üzrə redaktə et, sıralamanı sürükləyərək dəyişdir və DOCX/PDF kimi ixrac et. Bütün məlumatlar sənin nəzarətindədir.</p></div><Lumen kind="builder"/></header>
   <div className="creative-toolbar"><label>Şablon <select value={value.theme} onChange={e=>patch({theme:e.target.value as BuilderDocument['theme']})}>{CV_TEMPLATES.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label><span role="status" className="ci-hint">{message}</span><button className="btn secondary" onClick={()=>void exportFile('docx')}><Download size={16}/> DOCX</button><button className="btn secondary" onClick={()=>void exportFile('pdf')}><Download size={16}/> PDF</button></div>
   <div className="creative-layout"><section className="ci-card">
    <h2>CV məlumatların</h2><label>Ad və soyad<input value={value.name} maxLength={120} onChange={e=>patch({name:e.target.value})}/></label>
