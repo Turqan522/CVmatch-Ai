@@ -1,10 +1,15 @@
+import {parseResume} from './resumeLength';
 export type BuilderSection={id:string;title:string;body:string};
 export type BuilderDocument={name:string;headline:string;sections:BuilderSection[];theme:'classic'|'modern'|'compact'};
 export const builderKey=(uid:string)=>'cvmatch_builder_v1_'+uid;
 const initialTitles=['Əlaqə','Peşəkar xülasə','Bacarıqlar','Təcrübə','Layihələr','Təhsil','Sertifikatlar'];
 export function defaultBuilder(raw=''):BuilderDocument{
- const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- return {name:(lines[0]||'Ad Soyad').slice(0,120),headline:'',theme:'modern',sections:initialTitles.map((title,i)=>({id:'section-'+i,title,body:i===1?lines.slice(1).join('\n').slice(0,15000):''}))};
+ const {name,groups}=parseResume(raw);
+ const kinds=['contact','summary','skills','experience','projects','education','certifications'];
+ const sections=initialTitles.map((title,i)=>({id:'section-'+i,title,body:groups.filter(g=>g.kind===kinds[i]||(i===0&&g.kind==='header')).flatMap(g=>g.lines).join('\n')}));
+ for(const g of groups.filter(g=>g.kind!=='header'&&!kinds.includes(g.kind)&&g.lines.length))sections.push({id:'import-'+sections.length,title:g.title,body:g.lines.join('\n')});
+
+ return {name:raw.trim()?name.slice(0,120):'Ad Soyad',headline:'',theme:'compact',sections:sections.length?sections:initialTitles.map((title,i)=>({id:'section-'+i,title,body:''}))};
 }
 export function cleanBuilder(value:unknown):BuilderDocument{
  if(!value||typeof value!=='object')return defaultBuilder();
