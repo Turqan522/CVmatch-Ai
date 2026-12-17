@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {useState} from 'react';
 import {getAI,getGenerativeModel,GoogleAIBackend} from 'firebase/ai';
 import {ArrowUpRight,Bot,LoaderCircle,Send,ShieldCheck,Sparkles,Trash2,UserRound} from 'lucide-react';
@@ -34,7 +35,7 @@ export default function AIAssistant({userId}:{userId:string}){
     }catch(e){setMessages(old=>old.filter((m,i)=>i!==next.length));setError(errorMessage(e));}finally{setWaiting(false);setBusy(false);}
   };
   return <main className="app-shell assistant-page"><section className="assistant-layout">
-    <div className="assistant-heading"><span className="small-kicker"><Sparkles size={14}/> CAREER INTELLIGENCE</span><h1><Bot size={33}/> AI Karyera Köməkçisi</h1><p>Problemini yaz, AI ilə həll yollarını araşdır. CV, ATS, LinkedIn, GitHub və iş axtarışı barədə suallar ver.</p><span className="assistant-status"><ShieldCheck size={14}/> Gemini · Firebase AI Logic · pulsuz limitlər daxilində</span></div>
+    <div className="assistant-heading lumHead"><div className="lumCopy"><span className="small-kicker"><Sparkles size={14}/> CAREER INTELLIGENCE</span><h1><Bot size={33}/> AI Karyera Köməkçisi</h1><p>Problemini yaz, AI ilə həll yollarını araşdır. CV, ATS, LinkedIn, GitHub və iş axtarışı barədə suallar ver.</p><span className="assistant-status"><ShieldCheck size={14}/> Gemini · Firebase AI Logic · pulsuz limitlər daxilində</span></div><Lumen kind="ai"/></div>
     <div className="assistant-chat"><div className="assistant-chat-header"><div><Bot size={20}/><strong>Namizəd dəstəyi</strong></div><button className="text-button" onClick={()=>{setMessages([{role:'assistant',text:'Yeni söhbətə başlayaq! Nə barədə kömək lazımdır?'}]);setError('');}}><Trash2 size={15}/> Təmizlə</button></div>
       <div className="assistant-messages" aria-live="polite">{messages.map((m,i)=><div className={'assistant-message '+m.role} key={i}><span className="assistant-avatar">{m.role==='user'?<UserRound size={17}/>:<Bot size={17}/>}</span><p>{m.text||(busy&&waiting?<><LoaderCircle size={16} className="spin"/> AI qoşulur, bir az gözləyin...</>:'')}</p></div>)}</div>
       {error&&<div className="assistant-error" role="alert"><b>AI bağlantısı:</b> {error} <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase Console <ArrowUpRight size={12}/></a></div>}
