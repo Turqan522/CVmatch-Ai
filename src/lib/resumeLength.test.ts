@@ -22,4 +22,11 @@ describe('resume length',()=>{
  });
  it('does not cut unknown unstructured resumes',()=>{const raw='Ad Soyad\n'+Array.from({length:50},(_,i)=>'Məlumat '+i).join('\n');const draft=buildResumeDraft(raw,'',[],'compact');expect(draft.unstructured).toBe(true);expect(draft.text).toContain('Məlumat 49');});
  it('does not remove all core evidence when it cannot fit',()=>{const raw='Ad Soyad\nExperience\n'+Array.from({length:70},(_,i)=>'Employer '+i).join('\n');const draft=buildResumeDraft(raw,'',[],'compact');expect(draft.text).toContain('Employer 69');expect(draft.estimatedLines).toBeGreaterThan(44);});
+ it('shortens explicit bullets while preserving role headers and high relevance',()=>{
+  const raw='Ad Soyad\nExperience\nData Analyst, Company A (2024–2026)\n'+Array.from({length:55},(_,i)=>'- '+(i===54?'Python project':'Extra task '+i)).join('\n');
+  const d=buildResumeDraft(raw,'',[],'compact',['Python']);
+  expect(d.text).toContain('Data Analyst, Company A (2024–2026)');
+  expect(d.text).toContain('Python project');expect(d.omitted.length).toBeGreaterThan(0);
+  expect(d.estimatedLines).toBeLessThanOrEqual(44);
+ });
 });
