@@ -26,7 +26,7 @@ export async function parseResumeFile(file:File):Promise<string>{
         for(let i=1;i<=Math.min(document.numPages,12);i++){
           const page=await document.getPage(i);
           const content=await page.getTextContent();
-          pages.push(content.items.map(item=>'str'in item?item.str:'').join(' '));
+          pages.push(content.items.map(item=>'str'in item?item.str+(item.hasEOL?'\n':' '):'').join(''));
         }
         text=pages.join('\n');
       }finally{await task.destroy();}
