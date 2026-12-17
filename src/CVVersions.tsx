@@ -1,9 +1,10 @@
 import {useMemo,useState} from 'react';
 import {extractSkills,scoreResume} from './lib/scoring';
 import './cv-versions.css';
-type Version={id:string;name:string;cv:string;createdAt:string};
-const storageKey=(id:string)=>'cvmatch_cv_versions_v1_'+id;
-function load(id:string):Version[]{try{const list=JSON.parse(localStorage.getItem(storageKey(id))||'[]');return Array.isArray(list)?list.filter((v:Version)=>v&&typeof v.cv==='string'&&typeof v.id==='string').slice(0,20):[]}catch{return []}}
+import {loadVersions,storeVersion,versionStorageKey,type CVVersion} from './lib/cvVersionStore';
+type Version=CVVersion;
+const storageKey=versionStorageKey;
+const load=loadVersions;
 function draft(id:string):{cv?:string;job?:string}{try{return JSON.parse(localStorage.getItem('cvmatch_draft_v1_'+id)||'{}')}catch{return {}}}
 function tokens(s:string){return new Set(s.toLocaleLowerCase('az-AZ').match(/[\p{L}\p{N}+#.]{3,}/gu)||[])}
 export default function CVVersions({userId}:{userId:string}){
@@ -20,8 +21,7 @@ export default function CVVersions({userId}:{userId:string}){
  },[first,second]);
  const persist=(next:Version[])=>{try{localStorage.setItem(storageKey(userId),JSON.stringify(next));setItems(next);setMessage('Versiyalar bu brauzerdə saxlanıldı.')}catch{setMessage('Brauzer yaddaşına yazmaq mümkün olmadı.')}};
  const add=()=>{const cv=(input||draft(userId).cv||'').trim();if(cv.length<30){setMessage('Ən azı 30 simvol CV mətni daxil edin.');return}
- const v:Version={id:crypto.randomUUID(),name:label.trim()||'CV '+new Date().toLocaleDateString('az-AZ'),cv,createdAt:new Date().toISOString()};
- const next=[v,...items].slice(0,20);persist(next);if(!left&&items[0])setLeft(items[0].id);setRight(v.id);setInput('');setLabel('')};
+ try{const v=storeVersion(userId,cv,label);setItems(load(userId));setMessage('Versiya bu brauzerdə saxlanıldı.');if(!left&&items[0])setLeft(items[0].id);setRight(v.id);setInput('');setLabel('')}catch(e){setMessage(e instanceof Error?e.message:'Saxlama mümkün olmadı')}};
  const restore=(v:Version)=>{try{localStorage.setItem('cvmatch_draft_v1_'+userId,JSON.stringify({...draft(userId),cv:v.cv}));setMessage('CV redaktoruna köçürüldü. CV analizi səhifəsinə keçin.')}catch{setMessage('CV-ni redaktora köçürmək mümkün olmadı.')}};
  const before=first&&job.trim().length>=20?scoreResume(first.cv,job):null;
  const after=second&&job.trim().length>=20?scoreResume(second.cv,job):null;
