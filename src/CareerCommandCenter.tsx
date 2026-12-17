@@ -1,3 +1,4 @@
+import Lumen from './Lumen'
 import {Week,Count} from './Aurora'
 import {useEffect,useMemo,useState} from 'react';
 import {doc,getDoc} from 'firebase/firestore';
@@ -35,7 +36,7 @@ export default function CareerCommandCenter({userId,name}:{userId:string;name:st
   return arr.slice(0,4);
  },[draft,quality,items,interviews]);
  return <main className="app-shell ci-page">
-  <header className="ci-hero"><span className="eyebrow">KARYERA İCMALI</span><h1>Xoş gəldin, {name.split(' ')[0]||'istifadəçi'}!</h1><p>CV, vakansiya, müraciətlər və müsahibələrini bir paneldən idarə et.</p><small>{source}</small></header>
+  <header className="ci-hero lumHead"><div className="lumCopy"><span className="eyebrow">KARYERA İCMALI</span><h1>Xoş gəldin, {name.split(' ')[0]||'istifadəçi'}!</h1><p>CV, vakansiya, müraciətlər və müsahibələrini bir paneldən idarə et.</p><small>{source}</small></div><Lumen kind="overview"/></header>
   <section className="ci-card" aria-label="Karyera hazırlıq planı" style={{marginBottom:20}}>
    <div className="ci-head"><h2><CheckCircle2 size={20}/> İş axtarışı hazırlığı</h2><span className="ci-hint">Bu göstərici işə qəbul ehtimalı deyil</span></div>
    <div className="command-completion">
