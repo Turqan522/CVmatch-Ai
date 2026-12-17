@@ -1,6 +1,6 @@
 import {parseResume} from './resumeLength';
 export type BuilderSection={id:string;title:string;body:string};
-export type BuilderDocument={name:string;headline:string;sections:BuilderSection[];theme:'classic'|'modern'|'compact'};
+export type BuilderDocument={name:string;headline:string;sections:BuilderSection[];theme:import('./exporters').CVTemplate};
 export const builderKey=(uid:string)=>'cvmatch_builder_v1_'+uid;
 const initialTitles=['Əlaqə','Peşəkar xülasə','Bacarıqlar','Təcrübə','Layihələr','Təhsil','Sertifikatlar'];
 export function defaultBuilder(raw=''):BuilderDocument{
@@ -15,7 +15,7 @@ export function cleanBuilder(value:unknown):BuilderDocument{
  if(!value||typeof value!=='object')return defaultBuilder();
  const p=value as Partial<BuilderDocument>;
  const sections=Array.isArray(p.sections)?p.sections.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&typeof x.body==='string').slice(0,18).map(x=>({id:x.id.slice(0,90),title:x.title.slice(0,90),body:x.body.slice(0,15000)})):[];
- return {name:typeof p.name==='string'?p.name.slice(0,120):'',headline:typeof p.headline==='string'?p.headline.slice(0,180):'',sections,theme:p.theme==='classic'||p.theme==='compact'?'classic'===p.theme?'classic':'compact':'modern'};
+ return {name:typeof p.name==='string'?p.name.slice(0,120):'',headline:typeof p.headline==='string'?p.headline.slice(0,180):'',sections,theme:p.theme&&['classic','compact','modern','forest','indigo','editorial'].includes(p.theme)?p.theme:'modern'};
 }
 export function moveBuilderSection(sections:BuilderSection[],from:number,to:number):BuilderSection[]{
  if(from<0||to<0||from>=sections.length||to>=sections.length||from===to)return sections;
