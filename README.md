@@ -1,5 +1,24 @@
 # CVMatch AI — Ctrl+Connect
 
+## CVMatch AI · CV and vacancy comparison
+
+[**Launch the demo ↗**](https://turqan522.github.io/CVmatch-Ai/) · [Screenshot](preview.jpg)
+
+Applicants often struggle to tell which parts of their CV match a specific job. I led development of the CVMatch AI hackathon project, which placed fourth among 21 teams at TechConnect AI Hackathon 2026.
+
+<details>
+<summary>Demo walkthrough, architecture and limitations</summary>
+
+![CVMatch AI · CV and vacancy comparison screenshot](preview.jpg)
+
+**Inputs and exploration** · A sample CV and role description illustrate the difference between stated skills and missing evidence. Load the built-in example to inspect the original and revised text.
+
+**System architecture** · Document parsing → vacancy requirements → skill and experience comparison → editable suggestions → export.
+
+**Results and evaluation** · The demo illustrates alignment with a vacancy. Scores are heuristic and have no validated relationship to hiring outcomes. A useful next test would compare extracted skills with independently reviewed examples across Azerbaijani and English CVs.
+
+</details>
+
 TechConnect Week '26 — ASOIU Hackathon üçün ATS-Based CV Builder MVP.
 
 ## Hazır funksiyalar
@@ -86,3 +105,4 @@ AI xülasəsinin aktivləşməsi üçün serverdə `OPENAI_API_KEY` təyin edin.
 ## Etik və texniki qeydlər
 
 Match Score universal ATS balı və ya işə qəbul ehtimalı deyil. Tanınmış tələblərin örtülmə faizidir. Yeni sertifikat, təcrübə və bacarıqlar uydurulmur. Demo üçün real şəxsi CV məlumatlarından istifadə etməyin.
+
